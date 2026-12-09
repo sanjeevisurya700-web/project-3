@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 export const STEP_TYPES = {
   remove_duplicates: { label: 'Remove duplicates', desc: 'Delete repeated rows', init: () => ({ columns: [], keep: 'first' }) },
   drop_nulls: { label: 'Remove blank rows', desc: 'Delete rows with empty cells', init: () => ({ columns: [], how: 'any' }) },

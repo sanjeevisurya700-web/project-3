@@ -1,14 +1,12 @@
-import { useState } from 'react';
-
 export const STEP_TYPES = {
-  remove_duplicates: { label: 'Remove duplicates', init: () => ({ columns: [], keep: 'first' }) },
-  drop_nulls: { label: 'Drop rows with empty cells', init: () => ({ columns: [], how: 'any' }) },
-  fill_nulls: { label: 'Fill empty cells', init: () => ({ columns: [], strategy: 'median', value: '' }) },
-  filter: { label: 'Filter rows', init: () => ({ logic: 'and', conditions: [{ column: '', operator: 'eq', value: '' }] }) },
-  convert_type: { label: 'Convert data type', init: () => ({ column: '', to: 'float', format: '', dayfirst: false }) },
-  format_text: { label: 'Format text / dates', init: () => ({ column: '', action: 'trim', format: '%Y-%m-%d' }) },
-  drop_columns: { label: 'Drop columns', init: () => ({ columns: [] }) },
-  rename_column: { label: 'Rename column', init: () => ({ column: '', new_name: '' }) },
+  remove_duplicates: { label: 'Remove duplicates', desc: 'Delete repeated rows', init: () => ({ columns: [], keep: 'first' }) },
+  drop_nulls: { label: 'Drop rows with empty cells', desc: 'Delete rows that have blanks', init: () => ({ columns: [], how: 'any' }) },
+  fill_nulls: { label: 'Fill empty cells', desc: 'Replace blanks with a value', init: () => ({ columns: [], strategy: 'median', value: '' }) },
+  filter: { label: 'Filter rows', desc: 'Keep only rows that match a rule', init: () => ({ logic: 'and', conditions: [{ column: '', operator: 'eq', value: '' }] }) },
+  convert_type: { label: 'Convert data type', desc: 'Turn text into numbers, dates…', init: () => ({ column: '', to: 'float', format: '', dayfirst: false }) },
+  format_text: { label: 'Format text / dates', desc: 'Fix spaces, capitals, date style', init: () => ({ column: '', action: 'trim', format: '%Y-%m-%d' }) },
+  drop_columns: { label: 'Drop columns', desc: 'Remove columns you don’t need', init: () => ({ columns: [] }) },
+  rename_column: { label: 'Rename column', desc: 'Give a column a better name', init: () => ({ column: '', new_name: '' }) },
 };
 
 const OPERATORS = [
@@ -161,8 +159,7 @@ function Fields({ step, set, cols }) {
 }
 
 export default function StepBuilder({ ops, setOps, originalColumns, log }) {
-  const [adding, setAdding] = useState('');
-  const patch = (i, p) => setOps(ops.map((o, j) => (j === i ? { ...o, ...p } : o)));
+    const patch = (i, p) => setOps(ops.map((o, j) => (j === i ? { ...o, ...p } : o)));
   const move = (i, d) => {
     const next = [...ops];
     [next[i], next[i + d]] = [next[i + d], next[i]];
@@ -171,7 +168,7 @@ export default function StepBuilder({ ops, setOps, originalColumns, log }) {
 
   return (
     <div className="steps">
-      {ops.length === 0 && <p className="muted">No steps yet. Add one below — the preview updates as you go.</p>}
+      {ops.length === 0 && <p className="muted">Your recipe is empty. Use a one-click fix above, or pick an action below. Steps run from top to bottom.</p>}
       {ops.map((op, i) => {
         const result = log?.find((l) => l.step === i + 1);
         return (
@@ -188,12 +185,15 @@ export default function StepBuilder({ ops, setOps, originalColumns, log }) {
           </div>
         );
       })}
-      <div className="addrow">
-        <select value={adding} onChange={(e) => setAdding(e.target.value)}>
-          <option value="">Add a step…</option>
-          {Object.entries(STEP_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
-        </select>
-        <button className="btn primary" disabled={!adding} onClick={() => { setOps([...ops, { type: adding, ...STEP_TYPES[adding].init() }]); setAdding(''); }}>Add</button>
+      <div className="picker">
+        <div className="muted small">{ops.length ? 'Add another step' : 'Choose what you want to do'}</div>
+        <div className="pickgrid">
+          {Object.entries(STEP_TYPES).map(([k, v]) => (
+            <button key={k} className="pick" onClick={() => setOps([...ops, { type: k, ...v.init() }])}>
+              <strong>{v.label}</strong><span className="muted small">{v.desc}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

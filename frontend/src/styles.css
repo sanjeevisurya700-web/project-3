@@ -73,3 +73,29 @@ td.null { color: #a0a8b5; font-style: italic; background: #fff8ec; }
 .statv { font-size: 22px; font-weight: 600; }
 .warntext { color: var(--warn); font-weight: 600; }
 .tag { margin-left: 8px; font-size: 11px; background: #fff3d6; color: var(--warn); padding: 1px 7px; border-radius: 999px; }
+
+/* ---- beginner-friendly layout ---- */
+.hero { text-align: center; padding: 18px 0 6px; }
+.hero h1 { font-size: 28px; } .lead { font-size: 16px; margin: 8px 0 0; }
+.how { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; padding: 0; margin: 18px 0; }
+.how li { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+.num-badge { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 13px; }
+.dropicon { font-size: 28px; color: var(--accent); }
+.drop p { margin: 4px 0; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .center-row { justify-content: center; margin-top: 12px; }
+.btn.big { padding: 10px 20px; font-size: 15px; }
+
+.block { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-top: 16px; }
+.blockhead { display: flex; align-items: center; gap: 10px; font-size: 17px; margin-bottom: 12px; }
+h4 { margin: 14px 0 8px; font-size: 14px; }
+.sechead h4 { margin: 0; }
+.problems { display: flex; flex-direction: column; gap: 8px; }
+.problem { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid #f0d9a8; background: #fffaf0; border-radius: 8px; }
+.fixes { display: flex; gap: 8px; flex-wrap: wrap; }
+.download { background: #f2f7ff; border-color: #c9daf8; }
+
+.picker { margin-top: 6px; }
+.pickgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 6px; }
+.pick { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font: inherit; }
+.pick:hover { border-color: var(--accent); background: #f5f8ff; }
+.split { grid-template-columns: minmax(300px, 420px) 1fr; }

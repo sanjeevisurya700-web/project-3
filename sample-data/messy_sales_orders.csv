@@ -1,0 +1,26 @@
+order_id,customer,product,category,quantity,unit_price,order_date,region,status
+5001,  Acme Corp ,Laptop,Electronics,2,"$1,200.00",2025-01-05,North,Delivered
+5002,globex inc,Mouse,electronics,10,$15.50,2025-01-07,south,delivered
+5003,INITECH,Desk Chair,Furniture,4,$89.99,01/09/2025,East,Shipped
+5004,Umbrella LLC,Monitor,Electronics,,"$310.00",2025-01-12,West,Delivered
+5005,Hooli,Notebook,Stationery,50,$2.25,2025-01-15,North,Pending
+5002,globex inc,Mouse,electronics,10,$15.50,2025-01-07,south,delivered
+5006,Stark Industries,Standing Desk,Furniture,3,"$650.00",2025-01-18,East,Cancelled
+5007,  Wayne Enterprises,Keyboard,Electronics,15,$45.00,2025-01-21,,Delivered
+5008,Soylent,Pen Pack,stationery,100,$1.10,2025-01-25,South,Shipped
+5009,Acme Corp,Laptop,Electronics,1,"$1,200.00",not available,North,Delivered
+5010,Cyberdyne,Webcam,Electronics,8,N/A,2025-02-02,West,Pending
+5011,Initech,Desk Lamp,Furniture,-5,$22.00,2025-02-04,East,Returned
+5012,Hooli,Stapler,Stationery,20,$6.75,02/10/2025,North,Delivered
+5013,Globex Inc,Headphones,Electronics,12,$79.00,2025-02-14,South,Shipped
+5014,,Whiteboard,Furniture,2,$140.00,2025-02-17,West,Pending
+5015,Umbrella LLC,Printer,Electronics,3,"$420.00",2025-02-20,West,delivered
+5016,Stark Industries,Notebook,Stationery,200,$2.25,2025-02-24,East,Delivered
+5017,Wayne Enterprises,Monitor,Electronics,6,"$310.00",2025-03-01,North,SHIPPED
+5018,Soylent,Filing Cabinet,Furniture,1,$185.50,2025-03-05,South,Pending
+5019,Cyberdyne,Laptop,Electronics,500,"$1,200.00",2025-03-09,West,Delivered
+5020,Acme Corp,Marker Set,Stationery,30,$4.40,2025-03-12,North,Delivered
+5021,Initech,Mouse,Electronics,7,$15.50,2025-03-15,East,Cancelled
+5020,Acme Corp,Marker Set,Stationery,30,$4.40,2025-03-12,North,Delivered
+5022,Hooli,Desk Chair,furniture,,$89.99,2025-03-18,North,Pending
+5023,Globex Inc,Keyboard,Electronics,9,$45.00,2025-03-22,South,Delivered

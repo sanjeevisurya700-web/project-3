@@ -16,12 +16,6 @@ Henry,27,Denver
 Ivy,38,Dallas
 `;
 
-const HOW = [
-  ['1', 'Upload', 'Drop in a CSV or Excel file with messy data.'],
-  ['2', 'Fix problems', 'We find duplicates, blanks and odd formats and suggest one-click fixes.'],
-  ['3', 'Download', 'Get your cleaned file as CSV or Excel. Your original is never changed.'],
-];
-
 export default function Files({ onOpen }) {
   const [files, setFiles] = useState(null);
   const [error, setError] = useState('');
@@ -54,15 +48,9 @@ export default function Files({ onOpen }) {
   return (
     <>
       <section className="hero">
-        <h1>Clean your messy spreadsheet in minutes</h1>
-        <p className="muted lead">No coding needed. Upload a file, click the fixes you want, download the result.</p>
+        <h1>Clean your data</h1>
+        <p className="flow">Upload <i>→</i> Review <i>→</i> Clean <i>→</i> Download</p>
       </section>
-
-      <ol className="how">
-        {HOW.map(([n, t, d]) => (
-          <li key={n}><span className="num-badge">{n}</span><div><strong>{t}</strong><div className="muted">{d}</div></div></li>
-        ))}
-      </ol>
 
       <div
         className={`drop ${drag ? 'over' : ''}`}
@@ -71,8 +59,7 @@ export default function Files({ onOpen }) {
         onDrop={(e) => { e.preventDefault(); setDrag(false); upload(e.dataTransfer.files[0]); }}
       >
         <div className="dropicon">⬆</div>
-        <p><strong>{busy ? 'Reading your file…' : 'Drag a file here to start'}</strong></p>
-        <p className="muted">Supports .csv, .xlsx and .xls (up to 25 MB)</p>
+        <p><strong>{busy ? 'Reading your file…' : 'Drop a CSV or Excel file here'}</strong></p>
         <div className="row center-row">
           <button className="btn primary big" disabled={busy} onClick={() => input.current.click()}>Choose a file</button>
           <span className="muted">or</span>
@@ -83,7 +70,7 @@ export default function Files({ onOpen }) {
       {error && <div className="error" role="alert">{error}</div>}
 
       <h2>Your files</h2>
-      {files === null ? <p className="muted">Loading…</p> : files.length === 0 ? <p className="muted">Nothing here yet. Upload a file above and it will appear in this list.</p> : (
+      {files === null ? <p className="muted">Loading…</p> : files.length === 0 ? <p className="muted">No files yet.</p> : (
         <div className="card flush">
           <table>
             <thead><tr><th>File</th><th className="num">Rows</th><th className="num">Columns</th><th className="num">Size</th><th>Uploaded</th><th /></tr></thead>

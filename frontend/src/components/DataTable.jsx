@@ -1,4 +1,4 @@
-export default function DataTable({ columns, rows, page, pageSize, total, onPage }) {
+export default function DataTable({ columns, rows, page, pageSize, total, onPage, hidePager }) {
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const from = total ? (page - 1) * pageSize + 1 : 0;
   return (
@@ -27,13 +27,13 @@ export default function DataTable({ columns, rows, page, pageSize, total, onPage
           </tbody>
         </table>
       </div>
-      <div className="pager">
+      {!hidePager && <div className="pager">
         <span className="muted">{total ? `Rows ${from.toLocaleString()}–${Math.min(page * pageSize, total).toLocaleString()} of ${total.toLocaleString()}` : '0 rows'}</span>
         <span className="spacer" />
         <button className="btn ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
         <span>Page {page} / {pages}</span>
         <button className="btn ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
-      </div>
+      </div>}
     </>
   );
 }

@@ -12,7 +12,7 @@ if (!process.env.JWT_SECRET || !process.env.DATABASE_URL) {
 
 const app = express();
 const origins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
-app.use(cors(origins.length ? { origin: origins } : undefined));
+app.use(cors(origins.length && !origins.includes('*') ? { origin: origins } : undefined));
 app.use(express.json({ limit: '1mb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true }));

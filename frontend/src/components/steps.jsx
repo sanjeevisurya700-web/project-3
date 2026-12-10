@@ -1,14 +1,12 @@
-import { useState } from 'react';
-
 export const STEP_TYPES = {
-  remove_duplicates: { label: 'Remove duplicates', desc: 'Delete repeated rows', init: () => ({ columns: [], keep: 'first' }) },
-  drop_nulls: { label: 'Remove blank rows', desc: 'Delete rows with empty cells', init: () => ({ columns: [], how: 'any' }) },
-  fill_nulls: { label: 'Fill blanks', desc: 'Replace empty cells', init: () => ({ columns: [], strategy: 'median', value: '' }) },
-  filter: { label: 'Filter rows', desc: 'Keep rows that match', init: () => ({ logic: 'and', conditions: [{ column: '', operator: 'eq', value: '' }] }) },
-  convert_type: { label: 'Change type', desc: 'Text → number, date…', init: () => ({ column: '', to: 'float', format: '', dayfirst: false }) },
-  format_text: { label: 'Fix text', desc: 'Spaces, capitals, dates', init: () => ({ column: '', action: 'trim', format: '%Y-%m-%d' }) },
-  drop_columns: { label: 'Remove columns', desc: 'Hide what you don’t need', init: () => ({ columns: [] }) },
-  rename_column: { label: 'Rename column', desc: 'Give a better name', init: () => ({ column: '', new_name: '' }) },
+  remove_duplicates: { label: 'Remove duplicates', icon: '⧉', cat: 'clean', desc: 'Delete repeated rows', init: () => ({ columns: [], keep: 'first' }) },
+  drop_nulls: { label: 'Remove blank rows', icon: '🗑', cat: 'clean', desc: 'Delete rows with empty cells', init: () => ({ columns: [], how: 'any' }) },
+  fill_nulls: { label: 'Fill blanks', icon: '🩹', cat: 'clean', desc: 'Replace empty cells', init: () => ({ columns: [], strategy: 'median', value: '' }) },
+  filter: { label: 'Filter rows', icon: '🔍', cat: 'filter', desc: 'Keep rows that match', init: () => ({ logic: 'and', conditions: [{ column: '', operator: 'eq', value: '' }] }) },
+  convert_type: { label: 'Change type', icon: '🔁', cat: 'transform', desc: 'Text → number, date…', init: () => ({ column: '', to: 'float', format: '', dayfirst: false }) },
+  format_text: { label: 'Fix text', icon: 'Aa', cat: 'transform', desc: 'Spaces, capitals, dates', init: () => ({ column: '', action: 'trim', format: '%Y-%m-%d' }) },
+  drop_columns: { label: 'Remove columns', icon: '✂', cat: 'columns', desc: 'Hide what you don’t need', init: () => ({ columns: [] }) },
+  rename_column: { label: 'Rename column', icon: '✎', cat: 'columns', desc: 'Give a better name', init: () => ({ column: '', new_name: '' }) },
 };
 
 const OPERATORS = [
@@ -52,7 +50,7 @@ function ColumnPicker({ value, onChange, cols, emptyLabel }) {
   );
 }
 
-function Fields({ step, set, cols }) {
+export function Fields({ step, set, cols }) {
   switch (step.type) {
     case 'remove_duplicates':
       return (
@@ -164,7 +162,7 @@ const OPSYM = Object.fromEntries(OPERATORS);
 const STRAT = { mean: 'average', median: 'median', mode: 'most common', constant: 'fixed value', ffill: 'previous row', bfill: 'next row' };
 const list = (a) => (a?.length ? a.join(', ') : 'all columns');
 
-function summary(op) {
+export function summary(op) {
   switch (op.type) {
     case 'remove_duplicates': return op.columns.length ? `same ${list(op.columns)}` : 'exact copies';
     case 'drop_nulls': return list(op.columns);
@@ -176,55 +174,4 @@ function summary(op) {
     case 'rename_column': return `${op.column || '?'} → ${op.new_name || '?'}`;
     default: return '';
   }
-}
-
-export default function StepBuilder({ ops, setOps, originalColumns, log }) {
-  const [open, setOpen] = useState(null); // index being edited
-  const [picking, setPicking] = useState(false);
-  const patch = (i, p) => setOps(ops.map((o, j) => (j === i ? { ...o, ...p } : o)));
-  const move = (i, d) => {
-    const next = [...ops];
-    [next[i], next[i + d]] = [next[i + d], next[i]];
-    setOps(next);
-    setOpen(i + d);
-  };
-  const add = (k) => { setOps([...ops, { type: k, ...STEP_TYPES[k].init() }]); setOpen(ops.length); setPicking(false); };
-
-  return (
-    <div className="changes">
-      {ops.map((op, i) => {
-        const r = log?.find((l) => l.step === i + 1);
-        const delta = r ? r.rows_after - r.rows_before : 0;
-        return (
-          <div className={`change ${open === i ? 'open' : ''}`} key={i}>
-            <div className="changerow">
-              <span className="num-badge sm">{i + 1}</span>
-              <div className="grow"><strong>{STEP_TYPES[op.type].label}</strong><div className="muted small">{summary(op)}</div></div>
-              {delta !== 0 && <span className={`delta ${delta < 0 ? 'neg' : ''}`}>{delta > 0 ? '+' : '−'}{Math.abs(delta)} rows</span>}
-              <button className="btn ghost" onClick={() => setOpen(open === i ? null : i)}>{open === i ? 'Done' : 'Edit'}</button>
-              <button className="btn ghost danger" title="Remove" onClick={() => { setOps(ops.filter((_, j) => j !== i)); setOpen(null); }}>✕</button>
-            </div>
-            {open === i && (
-              <div className="editor">
-                <Fields step={op} set={(p) => patch(i, p)} cols={columnsBefore(originalColumns, ops, i)} />
-                <div className="row">
-                  <button className="btn ghost" disabled={i === 0} onClick={() => move(i, -1)}>↑ Earlier</button>
-                  <button className="btn ghost" disabled={i === ops.length - 1} onClick={() => move(i, 1)}>↓ Later</button>
-                </div>
-              </div>
-            )}
-          </div>
-        );
-      })}
-      {picking ? (
-        <div className="pickgrid">
-          {Object.entries(STEP_TYPES).map(([k, v]) => (
-            <button key={k} className="pick" onClick={() => add(k)}><strong>{v.label}</strong><span className="muted small">{v.desc}</span></button>
-          ))}
-        </div>
-      ) : (
-        <button className="btn add" onClick={() => setPicking(true)}>+ Add a change</button>
-      )}
-    </div>
-  );
 }

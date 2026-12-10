@@ -196,3 +196,10 @@ h4 { margin: 14px 0 8px; font-size: 14px; }
 .flowhint { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 4px 0; }
 .panel .stats { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 .panel .reporttop { margin-bottom: 4px; }
+
+/* ---- run control ---- */
+.runbtn { background: #1e7a46; border-color: #1e7a46; color: #fff; font-weight: 600; }
+.runbtn:hover:not(:disabled) { background: #176339; border-color: #176339; }
+.stale { color: var(--warn); font-size: 13px; font-weight: 600; }
+.runprompt { margin-top: 14px; padding: 18px; border: 2px dashed #c3cad5; border-radius: 10px; text-align: center; background: #fafbfd; }
+.runprompt p { margin: 0 0 10px; }

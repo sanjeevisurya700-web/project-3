@@ -36,7 +36,10 @@ function Score({ score }) {
 }
 
 export default function Workspace({ file, onBack }) {
-  const [ops, setOps] = useState(null);
+  const [ops, setOps] = useState(null); // the workflow being edited
+  const [ranOps, setRanOps] = useState([]); // the workflow as of the last Run
+  const [runKey, setRunKey] = useState(0);
+  const [running, setRunning] = useState(false);
   const [original, setOriginal] = useState(null);
   const [node, setNode] = useState(null); // data at the selected node
   const [full, setFull] = useState(null); // result of the whole workflow
@@ -64,19 +67,24 @@ export default function Workspace({ file, onBack }) {
   }, [file.id]);
 
   // how many steps feed the selected node (the table shows the data *after* that node)
-  const upTo = ops === null ? 0 : sel === 'source' ? 0 : sel === 'output' ? ops.length : Math.min(sel + 1, ops.length);
+  const upTo = ops === null ? 0 : sel === 'source' ? 0 : sel === 'output' ? ranOps.length : Math.min(sel + 1, ranOps.length);
 
+  // Nothing runs while you edit. This fetches only after "Run workflow" or when you change what you're viewing.
   useEffect(() => {
     if (ops === null) return;
     const mine = ++seq.current;
+    setRunning(true);
     const t = setTimeout(() => {
-      const nodeReq = api.preview(file.id, ops.slice(0, upTo), page, PAGE_SIZE, { sortBy: sort.by, sortDir: sort.dir, search });
-      const fullReq = upTo === ops.length ? nodeReq : api.preview(file.id, ops, 1, 1);
+      const nodeReq = api.preview(file.id, ranOps.slice(0, upTo), page, PAGE_SIZE, { sortBy: sort.by, sortDir: sort.dir, search });
+      const fullReq = upTo === ranOps.length ? nodeReq : api.preview(file.id, ranOps, 1, 1);
       nodeReq.then((r) => { if (mine === seq.current) { setNode(r); setNodeErr(''); } }).catch((e) => { if (mine === seq.current) setNodeErr(e.message); });
       fullReq.then((r) => { if (mine === seq.current) { setFull(r); setFullErr(''); } }).catch((e) => { if (mine === seq.current) setFullErr(e.message); });
-    }, 300);
+      Promise.allSettled([nodeReq, fullReq]).then(() => { if (mine === seq.current) setRunning(false); });
+    }, 200);
     return () => clearTimeout(t);
-  }, [ops, upTo, page, sort, search, file.id]);
+  }, [runKey, upTo, page, sort, search, file.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const runWorkflow = () => { setRanOps(ops); setRunKey((k) => k + 1); setPage(1); setNotice(''); setError(''); };
 
   // Undo/redo. Only rapid edits to a step's settings (typing) merge into one undo step; add/delete/move never do.
   const changeOps = (next, { merge = false } = {}) => {
@@ -102,19 +110,27 @@ export default function Workspace({ file, onBack }) {
   if (!original || ops === null) return <p className="muted">Loading…</p>;
 
   const orig = original.profile;
+  const stale = JSON.stringify(ops) !== JSON.stringify(ranOps); // edited since the last Run
   const result = full?.profile ?? orig;
-  const log = fullErr ? [] : full?.log ?? [];
+  const log = fullErr || stale ? [] : full?.log ?? [];
   const rowsAfter = ops.map((_, i) => log.find((l) => l.step === i + 1)?.rows_after);
-  const errorIndex = fullErr && /^Step (\d+)/.test(fullErr) ? Number(/^Step (\d+)/.exec(fullErr)[1]) - 1 : null;
+  const errorIndex = !stale && fullErr && /^Step (\d+)/.test(fullErr) ? Number(/^Step (\d+)/.exec(fullErr)[1]) - 1 : null;
   const selectedOp = typeof sel === 'number' ? ops[sel] : null;
   const canUndo = past.length > 0;
-  const todo = suggestions(result, ops).sort((a, b) => a.order - b.order);
+  const todo = stale ? [] : suggestions(result, ops).sort((a, b) => a.order - b.order);
 
   const compareRows = [
     ['Rows', orig.rows, result.rows], ['Columns', orig.columns, result.columns],
     ['Blank cells', orig.null_cells, result.null_cells], ['Duplicate rows', orig.duplicate_rows, result.duplicate_rows],
     ['Quality score', qualityScore(orig), qualityScore(result)],
   ];
+
+  const runPrompt = (
+    <div className="runprompt">
+      <p><strong>Not run yet.</strong> Click Run to see what this step does to your data.</p>
+      <button className="btn primary" disabled={running} onClick={runWorkflow}>▶ Run workflow</button>
+    </div>
+  );
 
   const table = node && (
     <>
@@ -134,8 +150,10 @@ export default function Workspace({ file, onBack }) {
         <button className="btn ghost" onClick={onBack}>← Files</button>
         <strong className="filename">{file.original_name}</strong>
         <span className="spacer" />
+        {stale && <span className="stale">● Changes not run yet</span>}
         <button className="btn" disabled={!canUndo} onClick={undo}>↶ Undo</button>
         <button className="btn" disabled={!future.length} onClick={redo}>↷ Redo</button>
+        <button className="btn runbtn" disabled={running || ops.length === 0} onClick={runWorkflow}>{running ? 'Running…' : '▶ Run workflow'}</button>
         <button className="btn primary" onClick={() => select('output')}>Download ⬇</button>
       </div>
 
@@ -158,7 +176,7 @@ export default function Workspace({ file, onBack }) {
                   <div className={`stat ${result.duplicate_rows ? 'warn' : ''}`}><div className="statv">{n(result.duplicate_rows)}</div>duplicates</div>
                 </div>
               </div>
-              <p className="muted small">Score and counts reflect the finished workflow.</p>
+              <p className="muted small">{stale ? 'Run the workflow to refresh these numbers and the suggestions.' : ops.length ? 'These numbers are from the last run.' : ' '}</p>
 
               <h4>{todo.length ? 'Suggested steps' : '✓ Nothing obvious left to fix'}</h4>
               {todo.length > 0 && (
@@ -197,11 +215,15 @@ export default function Workspace({ file, onBack }) {
               <div className="card settings">
                 <Fields step={selectedOp} set={(p) => changeOps(ops.map((o, j) => (j === sel ? { ...o, ...p } : o)), { merge: true })} cols={columnsBefore(orig.column_info.map((c) => c.name), ops, sel)} />
               </div>
-              {nodeErr
-                ? <div className="error" role="alert">{nodeErr}</div>
-                : log.find((l) => l.step === sel + 1) && <div className="notice">{log.find((l) => l.step === sel + 1).note}</div>}
-              <h4>Result of this step</h4>
-              {table}
+              {stale ? runPrompt : (
+                <>
+                  {nodeErr
+                    ? <div className="error" role="alert">{nodeErr}</div>
+                    : log.find((l) => l.step === sel + 1) && <div className="notice">{log.find((l) => l.step === sel + 1).note}</div>}
+                  <h4>Result of this step</h4>
+                  {table}
+                </>
+              )}
             </>
           )}
 
@@ -209,7 +231,8 @@ export default function Workspace({ file, onBack }) {
           {sel === 'output' && (
             <>
               <h2>📥 Cleaned file</h2>
-              {fullErr && <div className="error" role="alert"><strong>Fix this step first:</strong> {fullErr}</div>}
+              {stale && <div className="error" role="status">Your workflow changed since the last run. <button className="btn" disabled={running} onClick={runWorkflow}>▶ Run workflow</button> to get a file with your latest changes.</div>}
+              {!stale && fullErr && <div className="error" role="alert"><strong>Fix this step first:</strong> {fullErr}</div>}
               <div className="reporttop">
                 <Score score={qualityScore(result)} />
                 <div className="stats">
@@ -220,9 +243,9 @@ export default function Workspace({ file, onBack }) {
               {error && <div className="error" role="alert">{error}</div>}
               {notice && <div className="notice" role="status">{notice}</div>}
               <div className="row">
-                <button className="btn primary big" disabled={!!busy || !!fullErr} onClick={() => run('csv', () => api.exportFile(file.id, ops, 'csv'), 'CSV downloaded.')}>{busy === 'csv' ? 'Preparing…' : '⬇ Download CSV'}</button>
-                <button className="btn primary big" disabled={!!busy || !!fullErr} onClick={() => run('xlsx', () => api.exportFile(file.id, ops, 'xlsx'), 'Excel file downloaded.')}>{busy === 'xlsx' ? 'Preparing…' : '⬇ Download Excel'}</button>
-                <button className="btn big" disabled={!!busy || !!fullErr} onClick={() => run('save', () => api.saveOps(file.id, ops), 'Workflow saved.')}>{busy === 'save' ? 'Saving…' : 'Save workflow'}</button>
+                <button className="btn primary big" disabled={!!busy || !!fullErr || stale || running} onClick={() => run('csv', () => api.exportFile(file.id, ops, 'csv'), 'CSV downloaded.')}>{busy === 'csv' ? 'Preparing…' : '⬇ Download CSV'}</button>
+                <button className="btn primary big" disabled={!!busy || !!fullErr || stale || running} onClick={() => run('xlsx', () => api.exportFile(file.id, ops, 'xlsx'), 'Excel file downloaded.')}>{busy === 'xlsx' ? 'Preparing…' : '⬇ Download Excel'}</button>
+                <button className="btn big" disabled={!!busy} onClick={() => run('save', () => api.saveOps(file.id, ops), 'Workflow saved.')}>{busy === 'save' ? 'Saving…' : 'Save workflow'}</button>
               </div>
 
               <h4>Before and after</h4>

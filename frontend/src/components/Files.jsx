@@ -69,11 +69,19 @@ export default function Files({ onOpen }) {
       </div>
       {error && <div className="error" role="alert">{error}</div>}
 
-      <h2>Your files</h2>
+      {files && files.length > 0 && (
+        <div className="stats dash">
+          <div className="stat"><div className="statv">{files.length}</div>datasets</div>
+          <div className="stat"><div className="statv">{files.reduce((a, f) => a + f.row_count, 0).toLocaleString()}</div>total rows</div>
+          <div className="stat"><div className="statv">{files.filter((f) => f.versions > 0).length}</div>cleaned</div>
+          <div className="stat"><div className="statv">{files.filter((f) => f.versions === 0).length}</div>not cleaned yet</div>
+        </div>
+      )}
+      <h2>Your datasets</h2>
       {files === null ? <p className="muted">Loading…</p> : files.length === 0 ? <p className="muted">No files yet.</p> : (
         <div className="card flush">
           <table>
-            <thead><tr><th>File</th><th className="num">Rows</th><th className="num">Columns</th><th className="num">Size</th><th>Uploaded</th><th /></tr></thead>
+            <thead><tr><th>File</th><th className="num">Rows</th><th className="num">Columns</th><th className="num">Size</th><th>Status</th><th>Uploaded</th><th /></tr></thead>
             <tbody>
               {files.map((f) => (
                 <tr key={f.id}>
@@ -81,7 +89,8 @@ export default function Files({ onOpen }) {
                   <td className="num">{f.row_count.toLocaleString()}</td>
                   <td className="num">{f.col_count}</td>
                   <td className="num">{size(Number(f.size_bytes))}</td>
-                  <td>{new Date(f.created_at).toLocaleString()}</td>
+                  <td>{f.versions > 0 ? <span className="pill ok">Cleaned</span> : <span className="pill">New</span>}</td>
+                  <td>{new Date(f.created_at).toLocaleDateString()}</td>
                   <td className="num">
                     <button className="btn" onClick={() => onOpen(f)}>Open</button>{' '}
                     <button className="btn ghost danger" onClick={() => remove(f)}>Delete</button>

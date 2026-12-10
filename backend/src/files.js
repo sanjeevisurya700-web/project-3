@@ -89,8 +89,13 @@ filesRouter.delete('/:id', asyncRoute(async (req, res) => {
 filesRouter.post('/:id/preview', asyncRoute(async (req, res) => {
   const f = await ownedFile(req, res);
   if (!f) return;
-  const { ops, page, pageSize } = req.body || {};
-  res.json(await engineOn(f, { action: 'preview', ops: cleanOps(ops), page, page_size: pageSize }));
+  const { ops, page, pageSize, sortBy, sortDir, search } = req.body || {};
+  res.json(await engineOn(f, {
+    action: 'preview', ops: cleanOps(ops), page, page_size: pageSize,
+    sort_by: typeof sortBy === 'string' ? sortBy : undefined,
+    sort_dir: sortDir === 'desc' ? 'desc' : 'asc',
+    search: typeof search === 'string' ? search.slice(0, 100) : undefined,
+  }));
 }));
 
 // ---- saved pipelines / history ---------------------------------------------

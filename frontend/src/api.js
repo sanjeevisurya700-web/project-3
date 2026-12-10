@@ -31,7 +31,7 @@ export const api = {
     return request('/files', { method: 'POST', form });
   },
   deleteFile: (id) => request(`/files/${id}`, { method: 'DELETE' }),
-  preview: (id, ops, page, pageSize) => request(`/files/${id}/preview`, { method: 'POST', body: { ops, page, pageSize } }),
+  preview: (id, ops, page, pageSize, view = {}) => request(`/files/${id}/preview`, { method: 'POST', body: { ops, page, pageSize, ...view } }),
   operations: (id) => request(`/files/${id}/operations`),
   saveOps: (id, ops) => request(`/files/${id}/operations`, { method: 'POST', body: { ops } }),
   async exportFile(id, ops, format) {

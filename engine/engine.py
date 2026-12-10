@@ -357,16 +357,35 @@ def apply_ops(df, ops):
 
 # --------------------------------------------------------------------- actions
 
+def view_of(df, req):
+    """Search and sort for the on-screen table only. These never change the cleaned data."""
+    search = str(req.get("search") or "").strip()[:100]
+    if search and len(df):
+        hit = df.astype("string").apply(lambda s: s.str.contains(search, case=False, regex=False, na=False)).any(axis=1)
+        df = df[hit]
+    by = req.get("sort_by")
+    if by in df.columns:
+        asc = req.get("sort_dir") != "desc"
+        try:
+            df = df.sort_values(by, ascending=asc, na_position="last", kind="stable")
+        except TypeError:  # mixed types in one column
+            key = "__sortkey__"
+            df = df.assign(**{key: df[by].astype("string")}).sort_values(key, ascending=asc, na_position="last", kind="stable").drop(columns=key)
+    return df
+
+
 def do_preview(req):
     original = load(req["path"])
     df, log = apply_ops(original, req.get("ops"))
+    shown = view_of(df, req)
     page = max(int(req.get("page", 1)), 1)
     size = min(max(int(req.get("page_size", 50)), 1), 500)
-    chunk = df.iloc[(page - 1) * size: page * size]
+    chunk = shown.iloc[(page - 1) * size: page * size]
     return {
         "columns": [{"name": c, "type": kind(df[c])} for c in df.columns],
         "rows": to_records(chunk),
         "total_rows": len(df),
+        "matched_rows": len(shown),
         "page": page,
         "page_size": size,
         "original_rows": len(original),

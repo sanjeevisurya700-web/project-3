@@ -48,6 +48,10 @@ async function engineOn(f, request) {
   return withTempFile(rows[0].content, f.original_name, (p) => runEngine({ ...request, path: p }));
 }
 
+// A workflow graph is stored as-is, but only if it looks like {nodes:[], edges:[]} and is a sane size.
+const cleanGraph = (g) =>
+  g && Array.isArray(g.nodes) && Array.isArray(g.edges) && g.nodes.length <= 200 && g.edges.length <= 400 ? { nodes: g.nodes, edges: g.edges } : null;
+
 const cleanOps = (ops) => (Array.isArray(ops) ? ops.filter((o) => o && typeof o === 'object') : []);
 
 // ---- list / upload / delete -------------------------------------------------
@@ -104,16 +108,16 @@ filesRouter.get('/:id/operations', asyncRoute(async (req, res) => {
   const f = await ownedFile(req, res);
   if (!f) return;
   const { rows } = await pool.query(
-    `SELECT id, ops, rows_before, rows_after, cols_after, exported_format, created_at
+    `SELECT id, ops, graph, rows_before, rows_after, cols_after, exported_format, created_at
        FROM cleaning_operations WHERE file_id = $1 ORDER BY created_at DESC, id DESC LIMIT 100`, [f.id]);
-  res.json({ history: rows, active: rows[0]?.ops ?? [] });
+  res.json({ history: rows, active: rows[0]?.ops ?? [], graph: rows[0]?.graph ?? null });
 }));
 
-async function record(f, userId, ops, result, format = null) {
+async function record(f, userId, ops, result, format = null, graph = null) {
   await pool.query(
-    `INSERT INTO cleaning_operations (file_id, user_id, ops, rows_before, rows_after, cols_after, exported_format)
-     VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-    [f.id, userId, JSON.stringify(ops), f.row_count, result.rows, result.columns, format]);
+    `INSERT INTO cleaning_operations (file_id, user_id, ops, graph, rows_before, rows_after, cols_after, exported_format)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8)`,
+    [f.id, userId, JSON.stringify(ops), graph ? JSON.stringify(graph) : null, f.row_count, result.rows, result.columns, format]);
 }
 
 filesRouter.post('/:id/operations', asyncRoute(async (req, res) => {
@@ -122,7 +126,7 @@ filesRouter.post('/:id/operations', asyncRoute(async (req, res) => {
   const ops = cleanOps(req.body?.ops);
   // run it first so an invalid pipeline is never stored
   const info = await engineOn(f, { action: 'preview', ops, page: 1, page_size: 1 });
-  await record(f, req.userId, ops, { rows: info.total_rows, columns: info.profile.columns });
+  await record(f, req.userId, ops, { rows: info.total_rows, columns: info.profile.columns }, null, cleanGraph(req.body?.graph));
   res.status(201).json({ saved: true, rows: info.total_rows });
 }));
 
@@ -136,7 +140,7 @@ filesRouter.post('/:id/export', asyncRoute(async (req, res) => {
   const out = tmpName(`.${format}`);
   try {
     const result = await engineOn(f, { action: 'export', ops, out_path: out, format });
-    await record(f, req.userId, ops, result, format);
+    await record(f, req.userId, ops, result, format, cleanGraph(req.body?.graph));
     const base = path.parse(f.original_name).name.replace(/[^\w.-]+/g, '_');
     res.download(out, `${base}_cleaned.${format}`, () => fs.rm(out, { force: true }));
   } catch (e) {

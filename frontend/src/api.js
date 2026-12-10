@@ -33,9 +33,9 @@ export const api = {
   deleteFile: (id) => request(`/files/${id}`, { method: 'DELETE' }),
   preview: (id, ops, page, pageSize, view = {}) => request(`/files/${id}/preview`, { method: 'POST', body: { ops, page, pageSize, ...view } }),
   operations: (id) => request(`/files/${id}/operations`),
-  saveOps: (id, ops) => request(`/files/${id}/operations`, { method: 'POST', body: { ops } }),
-  async exportFile(id, ops, format) {
-    const res = await request(`/files/${id}/export`, { method: 'POST', body: { ops, format }, raw: true });
+  saveOps: (id, ops, graph) => request(`/files/${id}/operations`, { method: 'POST', body: { ops, graph } }),
+  async exportFile(id, ops, format, graph) {
+    const res = await request(`/files/${id}/export`, { method: 'POST', body: { ops, format, graph }, raw: true });
     const name = /filename="?([^"]+)"?/.exec(res.headers.get('Content-Disposition') || '')?.[1] || `cleaned.${format}`;
     const url = URL.createObjectURL(await res.blob());
     const a = Object.assign(document.createElement('a'), { href: url, download: name });

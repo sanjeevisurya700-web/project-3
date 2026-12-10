@@ -22,6 +22,7 @@ export default function Auth({ onAuth }) {
   }
 
   return (
+    <div className="authpage">
     <form className="card auth" onSubmit={submit}>
       <h1>DataClean</h1>
       <p className="muted">Upload messy data. Get a clean file back.</p>
@@ -34,5 +35,6 @@ export default function Auth({ onAuth }) {
         {mode === 'login' ? 'Need an account? Register' : 'Have an account? Sign in'}
       </button>
     </form>
+    </div>
   );
 }

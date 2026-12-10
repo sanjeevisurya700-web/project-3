@@ -31,3 +31,6 @@ CREATE TABLE IF NOT EXISTS cleaning_operations (
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS ops_file_idx ON cleaning_operations(file_id, created_at DESC);
+
+-- Visual workflow (nodes + connections). `ops` keeps the main path as a plain step list.
+ALTER TABLE cleaning_operations ADD COLUMN IF NOT EXISTS graph JSONB;

@@ -384,7 +384,7 @@ function Editor({ file, onBack }) {
           onNodeDragStart={() => { dragSnap.current = graphRef.current; }}
           onNodeDragStop={() => { if (dragSnap.current) { pushPast(dragSnap.current); dragSnap.current = null; } }}
           onPaneClick={() => setGraph((g) => withSelection(g, null))}
-          fitView fitViewOptions={{ padding: 0.3 }} minZoom={0.3} maxZoom={1.6} deleteKeyCode={['Backspace', 'Delete']}
+          fitView fitViewOptions={{ padding: 0.3, maxZoom: 1 }} minZoom={0.3} maxZoom={1.6} deleteKeyCode={['Backspace', 'Delete']}
         >
           <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="#d4d4d8" />
           <Controls position="bottom-left" showInteractive={false} />

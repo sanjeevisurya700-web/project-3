@@ -149,3 +149,8 @@ td.null { background-image: linear-gradient(45deg, transparent 49%, var(--line) 
 @media (max-width: 800px) {
   .rpanel { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 55%; }
 }
+
+/* React Flow ships default styles for node types named "input"/"output"/"default"; our custom nodes bring their own. */
+.react-flow__node-source, .react-flow__node-step, .react-flow__node-output { padding: 0; border: 0; border-radius: 0; background: none; width: auto; text-align: left; box-shadow: none; font-size: inherit; color: inherit; }
+.react-flow__node-output.selected, .react-flow__node-output:focus, .react-flow__node-output:focus-visible { box-shadow: none; border: 0; }
+.react-flow__attribution { display: none; }

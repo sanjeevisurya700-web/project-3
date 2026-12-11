@@ -9,13 +9,13 @@ function Help({ onClose }) {
   return (
     <div className="modalback" onClick={onClose}>
       <div className="modal" role="dialog" aria-label="How it works" onClick={(e) => e.stopPropagation()}>
-        <div className="modalhead"><h3>How DataClean works</h3><button className="btn ghost icon" onClick={onClose} aria-label="Close"><X size={16} /></button></div>
+        <div className="modalhead"><h3>How it works</h3><button className="btn ghost icon" onClick={onClose} aria-label="Close"><X size={16} /></button></div>
         <ol className="helplist">
-          <li><b>Upload</b> a CSV or Excel file on the Datasets page.</li>
-          <li><b>Build a workflow.</b> Add steps from the right panel (click, or drag onto the canvas). Click the <b>+</b> on a step to add the next one.</li>
-          <li><b>Connect steps</b> by dragging from the round dot on a step’s right edge to another step. One step can feed several branches.</li>
-          <li><b>Run workflow</b> to apply your steps. Nothing changes until you run. Click any step to see its data in the bottom panel.</li>
-          <li><b>Download</b> from a Download step as CSV or Excel. Your original file is never changed.</li>
+          <li>Upload a file</li>
+          <li>Add steps (click or drag)</li>
+          <li>Connect them with the dots</li>
+          <li>Run</li>
+          <li>Download</li>
         </ol>
       </div>
     </div>
@@ -41,14 +41,14 @@ export default function App() {
   return (
     <div className="shell">
       <nav className="rail" aria-label="Main">
-        <div className="logo" title="DataClean"><Workflow size={20} /></div>
-        <button className={`railbtn ${file ? '' : 'on'}`} onClick={() => setFile(null)} title="Datasets" aria-label="Datasets"><LayoutGrid size={20} /></button>
+        <div className="logo" title="DataClean"><Workflow size={16} /></div>
+        <button className={`railbtn ${file ? '' : 'on'}`} onClick={() => setFile(null)} title="Datasets" aria-label="Datasets"><LayoutGrid size={16} /></button>
         <span className="spacer" />
-        <button className="railbtn" onClick={() => setHelp(true)} title="How it works" aria-label="How it works"><CircleHelp size={20} /></button>
-        <button className="railbtn" onClick={signOut} title={`Sign out (${user.name})`} aria-label="Sign out"><LogOut size={20} /></button>
+        <button className="railbtn" onClick={() => setHelp(true)} title="How it works" aria-label="How it works"><CircleHelp size={16} /></button>
+        <button className="railbtn" onClick={signOut} title={`Sign out (${user.name})`} aria-label="Sign out"><LogOut size={16} /></button>
         <div className="avatar" title={user.name}>{user.name.trim()[0]?.toUpperCase()}</div>
       </nav>
-      <div className="stage">{file ? <Workspace key={file.id} file={file} onBack={() => setFile(null)} /> : <Files onOpen={setFile} user={user} />}</div>
+      <div className="stage">{file ? <Workspace key={file.id} file={file} onBack={() => setFile(null)} /> : <Files onOpen={setFile} />}</div>
       {help && <Help onClose={() => setHelp(false)} />}
     </div>
   );

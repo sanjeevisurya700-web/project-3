@@ -54,7 +54,7 @@ function suggestions(profile, ops) {
 
 function Score({ score }) {
   const [label, tone] = qualityLabel(score);
-  return <div className={`score ${tone}`}><div className="scorenum">{score}</div><div><strong>{label}</strong><div className="muted small">quality score</div></div></div>;
+  return <div className={`score ${tone}`} title="Quality score"><span className="scorenum">{score}</span><strong>{label}</strong></div>;
 }
 
 function PaletteItem({ type, onAdd }) {
@@ -62,12 +62,12 @@ function PaletteItem({ type, onAdd }) {
   const Icon = ICONS[type];
   return (
     <button
-      className={`pitem cat-${meta.cat}`} draggable
+      className="pitem" title={meta.desc} draggable
       onDragStart={(e) => { e.dataTransfer.setData('application/dc-step', type); e.dataTransfer.effectAllowed = 'move'; }}
       onClick={() => onAdd(type)}
     >
-      <span className="nicon"><Icon size={18} strokeWidth={1.9} /></span>
-      <span className="ptext"><strong>{meta.label}</strong><span className="muted small">{meta.desc}</span></span>
+      <span className="nicon"><Icon size={16} strokeWidth={1.8} /></span>
+      <span>{meta.label}</span>
     </button>
   );
 }
@@ -239,8 +239,8 @@ function Editor({ file, onBack }) {
     return graph.edges.map((e) => {
       const rows = e.source === SOURCE ? orig.rows : run && !stale ? run.results[e.source]?.rows_after : undefined;
       return {
-        ...e, animated: running, markerEnd: { type: MarkerType.ArrowClosed, color: '#9aa5a0' }, style: { stroke: '#9aa5a0', strokeWidth: 2 },
-        label: rows === undefined ? undefined : `${n(rows)} rows`, labelStyle: { fontSize: 11, fill: '#55605b' },
+        ...e, animated: running, markerEnd: { type: MarkerType.ArrowClosed, color: '#a1a1aa' }, style: { stroke: '#a1a1aa', strokeWidth: 2 },
+        label: rows === undefined ? undefined : `${n(rows)} rows`, labelStyle: { fontSize: 11, fill: '#71717a' },
         labelBgStyle: { fill: '#fff' }, labelBgPadding: [6, 3], labelBgBorderRadius: 8,
       };
     });
@@ -258,7 +258,7 @@ function Editor({ file, onBack }) {
   const selError = selId && !stale ? run?.errors[selId] : null;
   const canDownload = !stale && !!run && !running && !selError && !!selResult && !busy;
   const runButton = (
-    <button className="btn run" disabled={running || endpoints(graph).length === 0} onClick={runWorkflow}><Play size={15} /> {running ? 'Running…' : 'Run workflow'}</button>
+    <button className="btn run" disabled={running || endpoints(graph).length === 0} onClick={runWorkflow}><Play size={14} /> {running ? 'Running…' : 'Run'}</button>
   );
   const upstreamOps = selNode?.type === 'step' ? opsFor(graph, parentOf(graph, selId)) ?? [] : [];
 
@@ -266,7 +266,6 @@ function Editor({ file, onBack }) {
   const anchorName = !selNode ? '' : selNode.type === 'source' ? 'Your file' : selNode.type === 'output' ? 'Download' : STEP_TYPES[selNode.data.params.type].label;
   const stepsTab = (
     <div className="palette">
-      <p className="muted small">Click a step to add it{selNode ? ` after “${anchorName}”` : ''}, or drag it onto the canvas.</p>
       {GROUPS.map(([title, types]) => (
         <div key={title} className="pgroup">
           <div className="pgrouptitle">{title}</div>
@@ -278,29 +277,25 @@ function Editor({ file, onBack }) {
 
   let settingsTab;
   if (!selNode) {
-    settingsTab = <p className="muted pad-sm">Click a step on the canvas to set it up.</p>;
+    settingsTab = <p className="muted pad-sm">Select a step</p>;
   } else if (selNode.type === 'source') {
     settingsTab = (
       <>
-        <h3 className="ptitle">Your file</h3>
-        <div className="reporttop"><Score score={qualityScore(baseProfile)} />
-          <div className="mini"><b>{n(baseProfile.rows)}</b> rows · <b>{baseProfile.columns}</b> columns<br /><b>{n(baseProfile.null_cells)}</b> blank · <b>{n(baseProfile.duplicate_rows)}</b> duplicates</div>
-        </div>
-        {stale && <p className="muted small">Run the workflow to refresh the score and suggestions.</p>}
+        <Score score={qualityScore(baseProfile)} />
+        <div className="mini">{n(baseProfile.rows)} rows · {baseProfile.columns} columns · {n(baseProfile.null_cells)} blank · {n(baseProfile.duplicate_rows)} duplicates</div>
         {todo.length > 0 && (
           <>
-            <h4>Suggested steps</h4>
+            <h4>Suggestions</h4>
             <div className="suggest">
               {todo.map((t) => <div key={t.key} className="srow"><span>{t.title}</span><button className="btn sm" onClick={() => addSuggested(t.steps)}>Add</button></div>)}
             </div>
-            {todo.length > 1 && <button className="btn primary wide" onClick={() => addSuggested(todo.flatMap((t) => t.steps))}><Sparkles size={15} /> Add all suggestions</button>}
+            {todo.length > 1 && <button className="btn primary wide" onClick={() => addSuggested(todo.flatMap((t) => t.steps))}><Sparkles size={14} /> Add all</button>}
           </>
         )}
-        {!stale && todo.length === 0 && <p className="okline">✓ Nothing obvious left to fix</p>}
         <h4>Columns</h4>
         <div className="collist">
           {orig.column_info.map((c) => (
-            <div key={c.name} className="colrow"><strong>{c.name}</strong><span className="muted small">{c.type}{c.nulls ? ` · ${c.nulls} blank` : ''}{c.suggested_type ? ` · looks like ${c.suggested_type}` : ''}</span></div>
+            <div key={c.name} className="colrow"><strong>{c.name}</strong><span className="muted">{c.type}{c.nulls ? ` · ${c.nulls} blank` : ''}</span></div>
           ))}
         </div>
       </>
@@ -311,14 +306,13 @@ function Editor({ file, onBack }) {
     settingsTab = (
       <>
         <div className="ptitlebar">
-          <span className={`nicon cat-${STEP_TYPES[p.type].cat}`}><Icon size={18} /></span>
+          <span className="nicon"><Icon size={16} /></span>
           <h3 className="ptitle">{STEP_TYPES[p.type].label}</h3>
           <span className="spacer" />
-          <button className="btn ghost danger sm" onClick={() => remove(selId)} title="Delete this step"><Trash2 size={15} /> Delete</button>
+          <button className="btn ghost danger icon" onClick={() => remove(selId)} title="Delete" aria-label="Delete"><Trash2 size={14} /></button>
         </div>
-        {selOps === null && <div className="error">Not connected. Drag from this step’s round dot to another step to link it into your flow.</div>}
+        {selOps === null && <div className="error">Not connected</div>}
         <div className="settings"><Fields step={p} set={(patch) => commit(updateParams(graph, selId, patch), { merge: true })} cols={columnsBefore(origCols, upstreamOps, upstreamOps.length)} /></div>
-        {stale && selOps !== null && <p className="muted small">Not run yet. Click <b>Run workflow</b> to see the result.</p>}
         {selError && <div className="error" role="alert">{selError}</div>}
         {selResult && !selError && <div className="notice">{selResult.note}</div>}
       </>
@@ -330,19 +324,19 @@ function Editor({ file, onBack }) {
     settingsTab = (
       <>
         <div className="ptitlebar"><h3 className="ptitle">Download</h3><span className="spacer" />
-          <button className="btn ghost danger sm" onClick={() => remove(selId)}><Trash2 size={15} /> Delete</button></div>
-        {selOps === null && <div className="error">Not connected. Link this to a step or to your file.</div>}
-        {stale && selOps !== null && <div className="error" role="status">Your workflow changed. Run it before downloading.</div>}
+          <button className="btn ghost danger icon" onClick={() => remove(selId)} title="Delete" aria-label="Delete"><Trash2 size={14} /></button></div>
+        {selOps === null && <div className="error">Not connected</div>}
+        {stale && selOps !== null && <div className="error" role="status">Run the workflow first</div>}
         {selError && <div className="error" role="alert">{selError}</div>}
         {error && <div className="error" role="alert">{error}</div>}
         {notice && <div className="notice" role="status">{notice}</div>}
         <div className="dlrow">
-          <button className="btn primary" disabled={!canDownload} onClick={() => act('csv', () => api.exportFile(file.id, selOps, 'csv', serialize(graph)), 'CSV downloaded.')}>{busy === 'csv' ? 'Preparing…' : 'Download CSV'}</button>
-          <button className="btn primary" disabled={!canDownload} onClick={() => act('xlsx', () => api.exportFile(file.id, selOps, 'xlsx', serialize(graph)), 'Excel downloaded.')}>{busy === 'xlsx' ? 'Preparing…' : 'Download Excel'}</button>
+          <button className="btn primary" disabled={!canDownload} onClick={() => act('csv', () => api.exportFile(file.id, selOps, 'csv', serialize(graph)), 'CSV downloaded.')}>{busy === 'csv' ? 'Preparing…' : 'CSV'}</button>
+          <button className="btn primary" disabled={!canDownload} onClick={() => act('xlsx', () => api.exportFile(file.id, selOps, 'xlsx', serialize(graph)), 'Excel downloaded.')}>{busy === 'xlsx' ? 'Preparing…' : 'Excel'}</button>
         </div>
         {after && (
           <>
-            <h4>Before and after</h4>
+            <h4>Before / after</h4>
             <table className="compare">
               <tbody>{rows.map(([label, a, b]) => {
                 const d = b - a;
@@ -352,8 +346,8 @@ function Editor({ file, onBack }) {
             </table>
           </>
         )}
-        <h4>Saved versions</h4>
-        {history.length === 0 ? <p className="muted small">None yet. Use Save in the top bar.</p> : (
+        {history.length > 0 && <h4>Versions</h4>}
+        {history.length > 0 && (
           <div className="versions">
             {history.slice(0, 10).map((h) => (
               <div key={h.id} className="vrow">
@@ -370,14 +364,14 @@ function Editor({ file, onBack }) {
   return (
     <div className="wf2">
       <header className="wfbar">
-        <button className="btn ghost" onClick={onBack}><ArrowLeft size={16} /> Datasets</button>
-        <strong className="filename">{file.original_name}</strong>
+        <button className="btn ghost icon" onClick={onBack} title="Datasets" aria-label="Datasets"><ArrowLeft size={16} /></button>
+        <h1 className="filename">{file.original_name}</h1>
+        {stale && stepCount > 0 && <span className="dot" title="Not run yet" />}
         <span className="spacer" />
-        {stale && stepCount > 0 && <span className="stale">● Changes not run yet</span>}
-        <button className="btn icon" disabled={!past.length} onClick={undo} title="Undo"><Undo2 size={16} /></button>
-        <button className="btn icon" disabled={!future.length} onClick={redo} title="Redo"><Redo2 size={16} /></button>
-        <button className="btn icon" onClick={tidy} title="Tidy layout"><LayoutTemplate size={16} /></button>
-        <button className="btn" disabled={!!busy} onClick={saveWorkflow}><Save size={15} /> Save</button>
+        <button className="btn ghost icon" disabled={!past.length} onClick={undo} title="Undo" aria-label="Undo"><Undo2 size={16} /></button>
+        <button className="btn ghost icon" disabled={!future.length} onClick={redo} title="Redo" aria-label="Redo"><Redo2 size={16} /></button>
+        <button className="btn ghost icon" onClick={tidy} title="Tidy layout" aria-label="Tidy layout"><LayoutTemplate size={16} /></button>
+        <button className="btn" disabled={!!busy} onClick={saveWorkflow}><Save size={14} /> Save</button>
         {runButton}
       </header>
 
@@ -392,7 +386,7 @@ function Editor({ file, onBack }) {
           onPaneClick={() => setGraph((g) => withSelection(g, null))}
           fitView fitViewOptions={{ padding: 0.3 }} minZoom={0.3} maxZoom={1.6} deleteKeyCode={['Backspace', 'Delete']}
         >
-          <Background variant={BackgroundVariant.Dots} gap={22} size={1.6} color="#cdd6d0" />
+          <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="#d4d4d8" />
           <Controls position="bottom-left" showInteractive={false} />
         </ReactFlow>
 
@@ -405,12 +399,12 @@ function Editor({ file, onBack }) {
           </div>
           <div className="rbody">{tab === 'steps' ? stepsTab : settingsTab}</div>
         </aside>
-        {!panelOpen && <button className="reopen" onClick={() => setPanelOpen(true)} title="Show panel"><PanelRightOpen size={18} /></button>}
+        {!panelOpen && <button className="btn icon reopen" onClick={() => setPanelOpen(true)} title="Show panel" aria-label="Show panel"><PanelRightOpen size={16} /></button>}
         </div>
 
         <section className={`drawer ${drawerOpen ? 'open' : ''}`}>
           <div className="drawerbar" onClick={() => setDrawerOpen((o) => !o)}>
-            <Table2 size={16} /><strong>Data</strong>{selNode && <span className="muted">· {anchorName}</span>}
+            <Table2 size={14} className="muted" /><strong>{selNode ? anchorName : 'Data'}</strong>
             {node && <span className="muted">· {n(node.matched_rows ?? node.total_rows)} rows</span>}
             <span className="spacer" />
             {drawerOpen && node && (
@@ -422,10 +416,8 @@ function Editor({ file, onBack }) {
           </div>
           {drawerOpen && (
             <div className="drawerbody">
-              {!selNode && <p className="muted pad-sm">Click a step to see the data at that point.</p>}
-              {selNode && selOps === null && <p className="muted pad-sm">This step isn’t connected to your file yet.</p>}
               {selNode && selOps !== null && selNode.type !== 'source' && (stale || !run) && (
-                <div className="runprompt"><p><strong>Not run yet.</strong> Run the workflow to see the data here.</p>{runButton}</div>
+                <div className="runprompt">{runButton}</div>
               )}
               {nodeErr && <div className="error">{nodeErr}</div>}
               {node && !nodeErr && (

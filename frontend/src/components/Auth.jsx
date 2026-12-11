@@ -23,16 +23,15 @@ export default function Auth({ onAuth }) {
 
   return (
     <div className="authpage">
-    <form className="card auth" onSubmit={submit}>
+    <form className="auth" onSubmit={submit}>
       <h1>DataClean</h1>
-      <p className="muted">Upload messy data. Get a clean file back.</p>
       {mode === 'register' && <label>Name<input value={f.name} onChange={set('name')} required /></label>}
       <label>Email<input type="email" value={f.email} onChange={set('email')} required /></label>
       <label>Password<input type="password" value={f.password} onChange={set('password')} minLength={mode === 'register' ? 8 : undefined} required /></label>
       {error && <div className="error" role="alert">{error}</div>}
       <button className="btn primary" disabled={busy}>{mode === 'login' ? 'Sign in' : 'Create account'}</button>
       <button type="button" className="btn link" onClick={() => { setMode(mode === 'login' ? 'register' : 'login'); setError(''); }}>
-        {mode === 'login' ? 'Need an account? Register' : 'Have an account? Sign in'}
+        {mode === 'login' ? 'Create account' : 'Sign in'}
       </button>
     </form>
     </div>

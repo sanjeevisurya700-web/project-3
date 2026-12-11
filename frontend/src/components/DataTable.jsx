@@ -24,7 +24,7 @@ export default function DataTable({ columns, rows, page, pageSize, total, onPage
                 {columns.map((c) => {
                   const v = r[c.name];
                   return v === null || v === undefined || v === ''
-                    ? <td key={c.name} className="null">blank</td>
+                    ? <td key={c.name} className="null">—</td>
                     : <td key={c.name} className={c.type === 'integer' || c.type === 'float' ? 'num' : ''}>{String(v)}</td>;
                 })}
               </tr>
@@ -35,10 +35,10 @@ export default function DataTable({ columns, rows, page, pageSize, total, onPage
       </div>
       {!hidePager && (
         <div className="pager">
-          <span className="muted">{total ? `Rows ${from.toLocaleString()}–${Math.min(page * pageSize, total).toLocaleString()} of ${total.toLocaleString()}` : '0 rows'}</span>
+          <span className="muted">{total ? `${from.toLocaleString()}–${Math.min(page * pageSize, total).toLocaleString()} of ${total.toLocaleString()}` : '0 rows'}</span>
           <span className="spacer" />
-          <button className="btn ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>Previous</button>
-          <span>Page {page} / {pages}</span>
+          <button className="btn ghost" disabled={page <= 1} onClick={() => onPage(page - 1)}>Prev</button>
+          <span>{page} / {pages}</span>
           <button className="btn ghost" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>
         </div>
       )}

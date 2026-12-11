@@ -124,11 +124,10 @@ export function Fields({ step, set, cols }) {
           </label>
           {step.to === 'datetime' && (
             <>
-              <label>Date format <span className="muted">(optional, e.g. %d/%m/%Y)</span><input value={step.format} onChange={(e) => set({ format: e.target.value })} /></label>
-              <label className="inline"><input type="checkbox" checked={step.dayfirst} onChange={(e) => set({ dayfirst: e.target.checked })} /> Day comes first (31/12/2024)</label>
+              <label>Date format<input value={step.format} onChange={(e) => set({ format: e.target.value })} /></label>
+              <label className="inline"><input type="checkbox" checked={step.dayfirst} onChange={(e) => set({ dayfirst: e.target.checked })} /> Day first</label>
             </>
           )}
-          {['integer', 'float'].includes(step.to) && <div className="muted small">Currency symbols, % and thousands separators are stripped first.</div>}
         </>
       );
     case 'format_text':
